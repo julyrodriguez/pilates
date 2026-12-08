@@ -51,12 +51,34 @@ function getNotificationDedupeKey(item: { id: string; type?: NotificationType; b
   return item.id;
 }
 
+function deduplicateNotifications(items: NotificationItem[]): NotificationItem[] {
+  const map = new Map<string, NotificationItem>();
+  for (const item of items) {
+    const key = getNotificationDedupeKey(item);
+    const existing = map.get(key);
+    if (!existing) {
+      map.set(key, { ...item, id: key });
+    } else {
+      const existingTime = new Date(existing.createdAt).getTime() || 0;
+      const itemTime = new Date(item.createdAt).getTime() || 0;
+      map.set(key, {
+        ...(itemTime > existingTime ? item : existing),
+        id: key,
+        read: existing.read && item.read,
+      });
+    }
+  }
+  return Array.from(map.values())
+    .sort((a, b) => (new Date(b.createdAt).getTime() || 0) - (new Date(a.createdAt).getTime() || 0))
+    .slice(0, 30);
+}
+
 export function NotificationProvider({ children }: { children: React.ReactNode }) {
   const [notifications, setNotifications] = useState<NotificationItem[]>(() => {
     if (typeof window === "undefined") return [];
     try {
       const saved = localStorage.getItem(LOCAL_STORAGE_KEY);
-      return saved ? JSON.parse(saved) : [];
+      return saved ? deduplicateNotifications(JSON.parse(saved)) : [];
     } catch {
       return [];
     }
@@ -179,7 +201,12 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
       if (!customEvt.detail) return;
 
       const detail = customEvt.detail;
-      const notifId = detail.id || `notif-local-${Date.now()}`;
+      const rawId = detail.id || `notif-local-${Date.now()}`;
+      const notifId = getNotificationDedupeKey({
+        id: rawId,
+        type: detail.type,
+        bookingId: detail.bookingId,
+      });
       const newNotif: NotificationItem = {
         ...detail,
         id: notifId,
@@ -187,7 +214,10 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
         read: false,
       };
 
-      setNotifications((prev) => [newNotif, ...prev.filter((n) => n.id !== notifId).slice(0, 29)]);
+      setNotifications((prev) => [
+        newNotif,
+        ...prev.filter((n) => getNotificationDedupeKey(n) !== notifId).slice(0, 29),
+      ]);
       triggerToast(newNotif);
     };
 
@@ -199,7 +229,12 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
       channel.onmessage = (e) => {
         if (e.data) {
           const detail = e.data;
-          const notifId = detail.id || `notif-bc-${Date.now()}`;
+          const rawId = detail.id || `notif-bc-${Date.now()}`;
+          const notifId = getNotificationDedupeKey({
+            id: rawId,
+            type: detail.type,
+            bookingId: detail.bookingId,
+          });
           const newNotif: NotificationItem = {
             ...detail,
             id: notifId,
@@ -207,7 +242,10 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
             read: false,
           };
 
-          setNotifications((prev) => [newNotif, ...prev.filter((n) => n.id !== notifId).slice(0, 29)]);
+          setNotifications((prev) => [
+            newNotif,
+            ...prev.filter((n) => getNotificationDedupeKey(n) !== notifId).slice(0, 29),
+          ]);
           triggerToast(newNotif);
         }
       };
@@ -272,7 +310,7 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
                   const isNewSinceLastSeen =
                     lastSeenMs !== null && !isNaN(createdMs) && createdMs > lastSeenMs;
                   return {
-                    id: `booking-${b.id}`,
+                    id: isCancelled ? `booking-cancel-${b.id}` : `booking-${b.id}`,
                     type: isCancelled ? "booking_cancelled" : "booking_created",
                     title: isCancelled ? "Reserva Cancelada" : "Nueva Reserva",
                     message: isCancelled
@@ -292,20 +330,28 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
 
               // Combine DB bookings with existing notifications (from localStorage)
               setNotifications((prev) => {
-                const existingMap = new Map(prev.map((item) => [item.id, item]));
+                const existingMap = new Map<string, NotificationItem>();
+                for (const item of prev) {
+                  const key = getNotificationDedupeKey(item);
+                  if (!existingMap.has(key)) {
+                    existingMap.set(key, { ...item, id: key });
+                  }
+                }
                 const updatedList: NotificationItem[] = [];
 
                 // 1. Add all seeded bookings from Firestore (preserving read state if user already saw it)
                 for (const s of seeded) {
-                  const existing = existingMap.get(s.id);
+                  const key = getNotificationDedupeKey(s);
+                  const existing = existingMap.get(key);
                   if (existing) {
                     updatedList.push({
                       ...s,
+                      id: key,
                       read: existing.read,
                     });
-                    existingMap.delete(s.id);
+                    existingMap.delete(key);
                   } else {
-                    updatedList.push(s);
+                    updatedList.push({ ...s, id: key });
                   }
                 }
 
@@ -360,7 +406,10 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
                     createdAt: b.createdAt || new Date().toISOString(),
                   };
 
-                  setNotifications((prev) => [newNotif, ...prev.filter((n) => n.id !== notifId).slice(0, 29)]);
+                  setNotifications((prev) => [
+                    newNotif,
+                    ...prev.filter((n) => getNotificationDedupeKey(n) !== notifId).slice(0, 29),
+                  ]);
                   triggerToast(newNotif);
                 }
               } else if (change.type === "modified" && b.status === "cancelled") {
@@ -381,7 +430,10 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
                     createdAt: new Date().toISOString(),
                   };
 
-                  setNotifications((prev) => [cancelNotif, ...prev.filter((n) => n.id !== cancelId).slice(0, 29)]);
+                  setNotifications((prev) => [
+                    cancelNotif,
+                    ...prev.filter((n) => getNotificationDedupeKey(n) !== cancelId).slice(0, 29),
+                  ]);
                   triggerToast(cancelNotif);
                 }
               }
