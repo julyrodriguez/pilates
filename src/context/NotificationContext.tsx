@@ -42,6 +42,14 @@ interface NotificationContextType {
 const NotificationContext = createContext<NotificationContextType | undefined>(undefined);
 
 const LOCAL_STORAGE_KEY = "pilates_studio_notifications_v1";
+const LAST_SEEN_KEY = "pilates_studio_notifications_last_seen_v1";
+
+function getNotificationDedupeKey(item: { id: string; type?: NotificationType; bookingId?: string }): string {
+  if (item.type === "booking_cancelled" && item.bookingId) {
+    return `booking-cancel-${item.bookingId}`;
+  }
+  return item.id;
+}
 
 export function NotificationProvider({ children }: { children: React.ReactNode }) {
   const [notifications, setNotifications] = useState<NotificationItem[]>(() => {
@@ -112,9 +120,10 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
 
   // Helper to trigger the animated floating banner & desktop alert
   const triggerToast = useCallback((item: NotificationItem) => {
+    const dedupeKey = getNotificationDedupeKey(item);
     // If this notification was already shown recently, avoid double toast
-    if (processedIdsRef.current.has(item.id)) return;
-    processedIdsRef.current.add(item.id);
+    if (processedIdsRef.current.has(dedupeKey)) return;
+    processedIdsRef.current.add(dedupeKey);
 
     // Keep set bounded
     if (processedIdsRef.current.size > 100) {
@@ -239,12 +248,29 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
           bookingsQ,
           (snap) => {
             if (isInitial) {
+              let lastSeenMs: number | null = null;
+              try {
+                const rawLastSeen = localStorage.getItem(LAST_SEEN_KEY);
+                if (rawLastSeen) {
+                  const parsed = new Date(rawLastSeen).getTime();
+                  if (!isNaN(parsed)) lastSeenMs = parsed;
+                } else {
+                  localStorage.setItem(LAST_SEEN_KEY, new Date().toISOString());
+                }
+              } catch {}
+
               // Map recent bookings from Firestore into NotificationItems
               const seeded: NotificationItem[] = snap.docs
                 .map((docSnap) => {
                   const b = docSnap.data() as Booking;
                   if (!b || !b.id || b.id.startsWith("_") || b.shiftId === "deleted") return null;
                   const isCancelled = b.status === "cancelled";
+                  const createdAt =
+                    b.createdAt ||
+                    (b.shiftDate ? `${b.shiftDate}T${b.shiftTime || "10:00"}:00` : new Date().toISOString());
+                  const createdMs = new Date(createdAt).getTime();
+                  const isNewSinceLastSeen =
+                    lastSeenMs !== null && !isNaN(createdMs) && createdMs > lastSeenMs;
                   return {
                     id: `booking-${b.id}`,
                     type: isCancelled ? "booking_cancelled" : "booking_created",
@@ -258,8 +284,8 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
                     shiftTime: b.shiftTime,
                     bookingId: b.id,
                     shiftId: b.shiftId,
-                    read: true,
-                    createdAt: b.createdAt || (b.shiftDate ? `${b.shiftDate}T${b.shiftTime || "10:00"}:00` : new Date().toISOString()),
+                    read: !isNewSinceLastSeen,
+                    createdAt,
                   };
                 })
                 .filter(Boolean) as NotificationItem[];
@@ -300,8 +326,11 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
 
               // Mark all current initial bookings as processed so they don't fire toasts on page load
               snap.docs.forEach((d) => {
+                const data = d.data() as Booking;
                 processedIdsRef.current.add(`booking-${d.id}`);
-                processedIdsRef.current.add(`booking-cancel-${d.id}`);
+                if (data?.status === "cancelled") {
+                  processedIdsRef.current.add(`booking-cancel-${d.id}`);
+                }
               });
 
               isInitial = false;
@@ -316,7 +345,6 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
               if (change.type === "added") {
                 const notifId = `booking-${b.id}`;
                 if (!processedIdsRef.current.has(notifId)) {
-                  processedIdsRef.current.add(notifId);
                   const newNotif: NotificationItem = {
                     id: notifId,
                     type: "booking_created",
@@ -336,9 +364,8 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
                   triggerToast(newNotif);
                 }
               } else if (change.type === "modified" && b.status === "cancelled") {
-                const cancelId = `booking-cancel-${b.id}-${Date.now()}`;
+                const cancelId = `booking-cancel-${b.id}`;
                 if (!processedIdsRef.current.has(cancelId)) {
-                  processedIdsRef.current.add(cancelId);
                   const cancelNotif: NotificationItem = {
                     id: cancelId,
                     type: "booking_cancelled",
@@ -373,6 +400,70 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
     };
 
     setupListener(true);
+
+    return () => {
+      if (unsub) unsub();
+    };
+  }, [triggerToast]);
+
+  // 3. Realtime listener on pilates_notifications (catches cancellations of older bookings & status changes)
+  useEffect(() => {
+    const db = getFirebaseDb();
+    if (!db) return;
+
+    let isInitial = true;
+    let unsub: (() => void) | null = null;
+
+    try {
+      const notifsQ = query(
+        collection(db, "pilates_notifications"),
+        orderBy("createdAt", "desc"),
+        limit(15)
+      );
+
+      unsub = onSnapshot(
+        notifsQ,
+        (snap) => {
+          if (isInitial) {
+            snap.docs.forEach((docSnap) => {
+              const item = docSnap.data() as NotificationItem;
+              if (item && item.id) {
+                processedIdsRef.current.add(getNotificationDedupeKey(item));
+              }
+            });
+            isInitial = false;
+            return;
+          }
+
+          snap.docChanges().forEach((change) => {
+            if (change.type !== "added") return;
+            const raw = change.doc.data() as NotificationItem;
+            if (!raw || !raw.id) return;
+
+            const dedupeKey = getNotificationDedupeKey(raw);
+            if (!processedIdsRef.current.has(dedupeKey)) {
+              const newNotif: NotificationItem = {
+                ...raw,
+                id: dedupeKey,
+                read: false,
+                createdAt: raw.createdAt || new Date().toISOString(),
+              };
+
+              setNotifications((prev) => [
+                newNotif,
+                ...prev.filter((n) => getNotificationDedupeKey(n) !== dedupeKey).slice(0, 29),
+              ]);
+              triggerToast(newNotif);
+            }
+          });
+        },
+        (err) => {
+          console.warn("Realtime notifications listener warning:", err);
+        }
+      );
+    } catch (e) {
+      console.warn("Error setting up notifications realtime listener:", e);
+    }
 
     return () => {
       if (unsub) unsub();
@@ -417,6 +508,9 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
 
   const markAllAsRead = async () => {
     setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
+    try {
+      localStorage.setItem(LAST_SEEN_KEY, new Date().toISOString());
+    } catch {}
 
     const db = getFirebaseDb();
     if (!db) return;
