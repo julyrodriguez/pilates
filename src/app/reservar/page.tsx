@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useMemo, useRef } from "react";
 import { PublicBookingHeader } from "@/components/public/PublicBookingHeader";
+import { ChristmasHolidayBanner } from "@/components/info/ChristmasHolidayBanner";
 import { DatePickerCarousel } from "@/components/public/DatePickerCarousel";
 import { PublicShiftGrid } from "@/components/public/PublicShiftGrid";
 import { PublicBookingModal } from "@/components/public/PublicBookingModal";
@@ -244,6 +245,14 @@ export default function ReservarPublicPage() {
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-4">
         {/* Clean Studio Header with My Bookings button */}
         <PublicBookingHeader onOpenMyBookings={() => setMyBookingsModalOpen(true)} />
+
+        {/* Saludo Navideño para Alumnas */}
+        <div className="mb-5">
+          <ChristmasHolidayBanner
+            compact
+            subtitle="Gracias por acompañarnos durante todo el año. Te deseamos unas hermosas fiestas llenas de paz y alegría, y un excelente comienzo de año con mucha salud, bienestar y energía."
+          />
+        </div>
 
         {/* Optional Public Announcement Banner from Admin */}
         {settings?.publicNoticeBanner && (

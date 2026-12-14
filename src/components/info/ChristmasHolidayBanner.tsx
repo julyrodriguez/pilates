@@ -3,11 +3,21 @@
 import React from "react";
 import { Sparkles, Snowflake } from "lucide-react";
 
-export function ChristmasHolidayBanner() {
+interface ChristmasHolidayBannerProps {
+  compact?: boolean;
+  subtitle?: string;
+}
+
+export function ChristmasHolidayBanner({
+  compact = false,
+  subtitle = "Te deseamos unas hermosas fiestas llenas de alegría, descanso y buenos momentos, y un excelente comienzo de año con salud, energía y muchos proyectos cumplidos.",
+}: ChristmasHolidayBannerProps) {
   return (
     <section
       aria-label="Saludo de Felices Fiestas y Año Nuevo"
-      className="relative overflow-hidden rounded-2xl sm:rounded-3xl bg-gradient-to-br from-emerald-950 via-[#0b2e26] to-slate-950 text-white p-5 sm:p-7 md:p-8 border border-amber-400/35 shadow-xl"
+      className={`relative overflow-hidden rounded-2xl sm:rounded-3xl bg-gradient-to-br from-emerald-950 via-[#0b2e26] to-slate-950 text-white border border-amber-400/35 shadow-xl ${
+        compact ? "p-4 sm:p-5 md:p-6" : "p-5 sm:p-7 md:p-8"
+      }`}
     >
       {/* Ambient Festive Glows */}
       <div className="absolute -top-12 -left-12 w-56 h-56 bg-emerald-500/20 rounded-full blur-3xl pointer-events-none" />
@@ -70,14 +80,20 @@ export function ChristmasHolidayBanner() {
       />
 
       {/* Main Content */}
-      <div className="relative z-10 flex flex-col sm:flex-row items-center gap-5 sm:gap-7 pt-3 sm:pt-2">
+      <div
+        className={`relative z-10 flex flex-col sm:flex-row items-center pt-3 sm:pt-2 ${
+          compact ? "gap-3.5 sm:gap-5" : "gap-5 sm:gap-7"
+        }`}
+      >
         {/* Christmas Tree & Gifts Illustration */}
         <div className="shrink-0 flex items-center justify-center">
           <svg
             viewBox="0 0 180 185"
             fill="none"
             xmlns="http://www.w3.org/2000/svg"
-            className="w-36 h-36 sm:w-40 sm:h-40 md:w-44 md:h-44 drop-shadow-[0_10px_22px_rgba(0,0,0,0.45)]"
+            className={`drop-shadow-[0_10px_22px_rgba(0,0,0,0.45)] ${
+              compact ? "w-28 h-28 sm:w-32 sm:h-32" : "w-36 h-36 sm:w-40 sm:h-40 md:w-44 md:h-44"
+            }`}
             role="img"
             aria-label="Árbol de Navidad decorado con regalos"
           >
@@ -262,12 +278,16 @@ export function ChristmasHolidayBanner() {
             </span>
           </div>
 
-          <h2 className="text-lg sm:text-2xl md:text-3xl font-black tracking-tight text-white leading-snug">
+          <h2
+            className={`font-black tracking-tight text-white leading-snug ${
+              compact ? "text-base sm:text-xl md:text-2xl" : "text-lg sm:text-2xl md:text-3xl"
+            }`}
+          >
             ¡Felices Fiestas y muy buen comienzo de año!
           </h2>
 
           <p className="text-xs sm:text-sm text-emerald-100/85 leading-relaxed max-w-2xl">
-            Te deseamos unas hermosas fiestas llenas de alegría, descanso y buenos momentos, y un excelente comienzo de año con salud, energía y muchos proyectos cumplidos.
+            {subtitle}
           </p>
         </div>
       </div>
