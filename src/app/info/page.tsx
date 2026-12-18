@@ -5,6 +5,7 @@ import Link from "next/link";
 import { AppShell } from "@/components/layout/AppShell";
 import { ChristmasHolidayBanner } from "@/components/info/ChristmasHolidayBanner";
 import { ZoomFeatureBanner } from "@/components/info/ZoomFeatureBanner";
+import { NewClientNotificationBanner } from "@/components/info/NewClientNotificationBanner";
 import {
   Sparkles,
   Calendar,
@@ -34,6 +35,11 @@ export default function PaginaInformativa() {
         {/* NOVEDAD: CONTROL DE ZOOM Y ACCESIBILIDAD VISUAL */}
         {/* ============================================================ */}
         <ZoomFeatureBanner />
+
+        {/* ============================================================ */}
+        {/* NOVEDAD: AVISO DE ALUMNOS NUEVOS DESDE EL PORTAL PÚBLICO */}
+        {/* ============================================================ */}
+        <NewClientNotificationBanner />
 
         {/* ============================================================ */}
         {/* HERO SECTION (Página temporal informativa optimizada para mobile) */}
