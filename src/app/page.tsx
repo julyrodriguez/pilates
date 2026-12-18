@@ -4,6 +4,7 @@ import React from "react";
 import Link from "next/link";
 import { AppShell } from "@/components/layout/AppShell";
 import { ChristmasHolidayBanner } from "@/components/info/ChristmasHolidayBanner";
+import { ZoomFeatureBanner } from "@/components/info/ZoomFeatureBanner";
 import {
   Sparkles,
   Calendar,
@@ -28,6 +29,11 @@ export default function PaginaInformativa() {
         {/* SALUDO NAVIDEÑO: FELICES FIESTAS Y BUEN COMIENZO DE AÑO */}
         {/* ============================================================ */}
         <ChristmasHolidayBanner />
+
+        {/* ============================================================ */}
+        {/* NOVEDAD: CONTROL DE ZOOM Y ACCESIBILIDAD VISUAL */}
+        {/* ============================================================ */}
+        <ZoomFeatureBanner />
 
         {/* ============================================================ */}
         {/* HERO SECTION (Página temporal informativa optimizada para mobile) */}

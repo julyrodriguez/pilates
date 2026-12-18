@@ -64,7 +64,7 @@ export default function ClientesPage() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Buscar alumno por nombre, teléfono o email..."
-            className="w-full pl-9 pr-3.5 py-2.5 text-xs rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100"
+            className="w-full pl-9 pr-3.5 py-2.5 text-sm rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100"
           />
         </div>
 
@@ -74,7 +74,7 @@ export default function ClientesPage() {
             setClientFormModalOpen(true);
           }}
           type="button"
-          className="w-full sm:w-auto px-4 py-2.5 rounded-xl text-xs font-bold btn-primary flex items-center justify-center gap-1.5 shrink-0 shadow-xs"
+          className="w-full sm:w-auto px-4 py-2.5 rounded-xl text-sm font-bold btn-primary flex items-center justify-center gap-1.5 shrink-0 shadow-xs"
         >
           <UserPlus className="w-4 h-4" />
           <span>Nuevo Alumno</span>
@@ -87,7 +87,7 @@ export default function ClientesPage() {
           <button
             type="button"
             onClick={() => setFilterType("all")}
-            className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
+            className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all ${
               filterType === "all"
                 ? "bg-white dark:bg-indigo-600 text-slate-900 dark:text-white shadow-2xs"
                 : "text-slate-500 hover:text-slate-800 dark:hover:text-slate-200"
@@ -99,7 +99,7 @@ export default function ClientesPage() {
           <button
             type="button"
             onClick={() => setFilterType("with_plan")}
-            className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
+            className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all ${
               filterType === "with_plan"
                 ? "bg-white dark:bg-indigo-600 text-indigo-600 dark:text-white shadow-2xs"
                 : "text-slate-500 hover:text-slate-800 dark:hover:text-slate-200"
@@ -111,7 +111,7 @@ export default function ClientesPage() {
           <button
             type="button"
             onClick={() => setFilterType("no_plan")}
-            className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
+            className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all ${
               filterType === "no_plan"
                 ? "bg-white dark:bg-indigo-600 text-slate-900 dark:text-white shadow-2xs"
                 : "text-slate-500 hover:text-slate-800 dark:hover:text-slate-200"
@@ -123,7 +123,7 @@ export default function ClientesPage() {
           <button
             type="button"
             onClick={() => setFilterType("with_cancellations")}
-            className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
+            className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all ${
               filterType === "with_cancellations"
                 ? "bg-rose-500 text-white shadow-2xs"
                 : "text-slate-500 hover:text-rose-600 dark:hover:text-rose-400"
@@ -133,7 +133,7 @@ export default function ClientesPage() {
           </button>
         </div>
 
-        <span className="text-xs font-bold text-slate-400">
+        <span className="text-xs sm:text-sm font-bold text-slate-500 dark:text-slate-400">
           {filteredClients.length} {filteredClients.length === 1 ? "alumno" : "alumnos"}
         </span>
       </div>
