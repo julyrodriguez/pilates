@@ -24,10 +24,11 @@ export function MobileBottomNav({
   onOpenManualBooking,
 }: MobileBottomNavProps) {
   const pathname = usePathname();
-  const { bookings } = useData();
+  const { bookings, clients } = useData();
   const [quickActionOpen, setQuickActionOpen] = useState(false);
 
   const activeBookingsCount = bookings.filter((b) => b.status === "confirmed").length;
+  const newClientsCount = clients.filter((c) => Boolean(c?.isNewClient)).length;
 
   const navTabs = [
     {
@@ -54,6 +55,8 @@ export function MobileBottomNav({
       label: "Alumnos",
       icon: Users,
       isActive: pathname === "/clientes",
+      badge: newClientsCount > 0 ? newClientsCount : null,
+      isAlertBadge: newClientsCount > 0,
     },
   ];
 
@@ -187,8 +190,14 @@ export function MobileBottomNav({
               <div className="relative">
                 <Icon className={`w-5 h-5 ${tab.isActive ? "scale-110" : ""} transition-transform`} />
                 {tab.badge && (
-                  <span className="absolute -top-1.5 -right-2 px-1 py-0.2 rounded-full bg-indigo-600 text-white text-[9px] font-black min-w-[14px] text-center shadow-2xs">
-                    {tab.badge}
+                  <span
+                    className={`absolute -top-1.5 -right-2 px-1 py-0.2 rounded-full text-white text-[9px] font-black min-w-[14px] text-center shadow-2xs ${
+                      "isAlertBadge" in tab && tab.isAlertBadge
+                        ? "bg-violet-600 animate-pulse"
+                        : "bg-indigo-600"
+                    }`}
+                  >
+                    {tab.badge > 9 ? "9+" : tab.badge}
                   </span>
                 )}
               </div>

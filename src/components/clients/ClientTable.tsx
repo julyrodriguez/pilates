@@ -2,18 +2,20 @@
 
 import React from "react";
 import { Client } from "@/types";
-import { User, Phone, Mail, History, Edit, MessageCircle } from "lucide-react";
+import { User, Phone, Mail, History, Edit, MessageCircle, CheckCheck, Sparkles } from "lucide-react";
 
 interface ClientTableProps {
   clients: Client[];
   onViewHistory: (client: Client) => void;
   onEditClient: (client: Client) => void;
+  onMarkAsReviewed?: (client: Client) => void;
 }
 
 export function ClientTable({
   clients,
   onViewHistory,
   onEditClient,
+  onMarkAsReviewed,
 }: ClientTableProps) {
   if (clients.length === 0) {
     return (
@@ -46,16 +48,29 @@ export function ClientTable({
           const waUrl = fullPhone ? `whatsapp://send?phone=${fullPhone}&text=${encodeURIComponent(customMessage)}` : null;
 
           return (
-            <div key={client.id} className="p-4 sm:p-5 space-y-3">
+            <div
+              key={client.id}
+              className={`p-4 sm:p-5 space-y-3 transition-colors ${
+                client.isNewClient ? "bg-violet-50/60 dark:bg-violet-950/20" : ""
+              }`}
+            >
               {/* Header: Student name & total bookings badge */}
               <div className="flex items-start justify-between gap-2">
                 <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-10 h-10 rounded-2xl bg-indigo-600 text-white flex items-center justify-center font-bold text-base shadow-xs shrink-0">
+                  <div className={`w-10 h-10 rounded-2xl text-white flex items-center justify-center font-bold text-base shadow-xs shrink-0 ${
+                    client.isNewClient ? "bg-violet-600" : "bg-indigo-600"
+                  }`}>
                     {initialChar}
                   </div>
                   <div className="min-w-0">
-                    <div className="font-bold text-base text-slate-900 dark:text-slate-100">
-                      {clientName}
+                    <div className="font-bold text-base text-slate-900 dark:text-slate-100 flex items-center gap-2 flex-wrap">
+                      <span>{clientName}</span>
+                      {client.isNewClient && (
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-violet-600 text-white text-[10px] font-black uppercase tracking-wider shadow-2xs">
+                          <Sparkles className="w-2.5 h-2.5" />
+                          Nuevo
+                        </span>
+                      )}
                     </div>
                     <div className="text-sm text-slate-600 dark:text-slate-400 mt-0.5 flex items-center gap-2">
                       <span className="flex items-center gap-1.5 font-medium">
@@ -99,7 +114,19 @@ export function ClientTable({
                   </a>
                 ) : <div />}
 
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 flex-wrap">
+                  {client.isNewClient && onMarkAsReviewed && (
+                    <button
+                      onClick={() => onMarkAsReviewed(client)}
+                      type="button"
+                      className="px-3.5 py-2 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-sm font-bold flex items-center gap-1.5 shadow-2xs transition-colors cursor-pointer"
+                      title="Marcar alumno nuevo como revisado"
+                    >
+                      <CheckCheck className="w-4 h-4" />
+                      <span>Revisado</span>
+                    </button>
+                  )}
+
                   <button
                     onClick={() => onViewHistory(client)}
                     type="button"
@@ -147,17 +174,31 @@ export function ClientTable({
               return (
                 <tr
                   key={client.id}
-                  className="hover:bg-slate-50/60 dark:hover:bg-slate-800/30 transition-colors"
+                  className={`transition-colors ${
+                    client.isNewClient
+                      ? "bg-violet-50/60 dark:bg-violet-950/20 hover:bg-violet-100/60 dark:hover:bg-violet-950/35"
+                      : "hover:bg-slate-50/60 dark:hover:bg-slate-800/30"
+                  }`}
                 >
                   <td className="p-4">
                     <div
                       onClick={() => onViewHistory(client)}
                       className="font-bold text-sm text-slate-900 dark:text-slate-100 flex items-center gap-2.5 cursor-pointer hover:text-indigo-600 dark:hover:text-indigo-400 group"
                     >
-                      <div className="w-8 h-8 rounded-full bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 flex items-center justify-center font-bold text-sm shrink-0 group-hover:bg-indigo-600 group-hover:text-white transition-colors">
+                      <div className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm shrink-0 transition-colors ${
+                        client.isNewClient
+                          ? "bg-violet-600 text-white"
+                          : "bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 group-hover:bg-indigo-600 group-hover:text-white"
+                      }`}>
                         {initialChar}
                       </div>
                       <span className="underline decoration-slate-300 dark:decoration-slate-700 underline-offset-2">{clientName}</span>
+                      {client.isNewClient && (
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-violet-600 text-white text-[10px] font-black uppercase tracking-wider shadow-2xs shrink-0">
+                          <Sparkles className="w-2.5 h-2.5" />
+                          Nuevo
+                        </span>
+                      )}
                     </div>
                   </td>
 
@@ -199,6 +240,17 @@ export function ClientTable({
 
                   <td className="p-4 text-right">
                     <div className="flex items-center justify-end gap-1.5">
+                      {client.isNewClient && onMarkAsReviewed && (
+                        <button
+                          onClick={() => onMarkAsReviewed(client)}
+                          type="button"
+                          className="px-2.5 py-1.5 rounded-lg bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold flex items-center gap-1 shadow-2xs transition-colors cursor-pointer"
+                          title="Marcar alumno nuevo como revisado"
+                        >
+                          <CheckCheck className="w-3.5 h-3.5" />
+                          <span>Revisado</span>
+                        </button>
+                      )}
                       {fullPhone && (
                         <a
                           href={`whatsapp://send?phone=${fullPhone}&text=${encodeURIComponent(customMessage)}`}

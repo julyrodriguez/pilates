@@ -2,6 +2,7 @@
 
 import React, { useState, useRef, useEffect } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useNotifications } from "@/context/NotificationContext";
 import {
   Bell,
@@ -16,6 +17,7 @@ import {
   MonitorCheck,
   MonitorX,
   X,
+  UserPlus,
 } from "lucide-react";
 
 function formatRelativeTime(dateStr: string): string {
@@ -46,6 +48,7 @@ export function NotificationBell() {
     sendTestNotification,
   } = useNotifications();
 
+  const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
@@ -222,12 +225,17 @@ export function NotificationBell() {
               latestThree.map((item) => {
                 const isCancelled = item.type === "booking_cancelled";
                 const isCreated = item.type === "booking_created";
+                const isNewClient = item.type === "client_created";
 
                 return (
                   <div
                     key={item.id}
                     onClick={() => {
                       if (!item.read) markAsRead(item.id);
+                      if (isNewClient) {
+                        setIsOpen(false);
+                        router.push("/clientes");
+                      }
                     }}
                     className={`p-3 transition-colors cursor-pointer flex items-start gap-2.5 ${
                       item.read
@@ -240,6 +248,8 @@ export function NotificationBell() {
                       className={`w-7 h-7 rounded-xl flex items-center justify-center shrink-0 mt-0.5 ${
                         isCancelled
                           ? "bg-rose-500/15 text-rose-600 dark:text-rose-400"
+                          : isNewClient
+                          ? "bg-violet-500/15 text-violet-600 dark:text-violet-400"
                           : isCreated
                           ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
                           : "bg-indigo-500/15 text-indigo-600 dark:text-indigo-400"
@@ -247,6 +257,8 @@ export function NotificationBell() {
                     >
                       {isCancelled ? (
                         <AlertCircle className="w-3.5 h-3.5" />
+                      ) : isNewClient ? (
+                        <UserPlus className="w-3.5 h-3.5" />
                       ) : isCreated ? (
                         <CheckCircle2 className="w-3.5 h-3.5" />
                       ) : (
@@ -261,6 +273,8 @@ export function NotificationBell() {
                           className={`text-[11px] font-black uppercase tracking-wider truncate ${
                             isCancelled
                               ? "text-rose-600 dark:text-rose-400"
+                              : isNewClient
+                              ? "text-violet-600 dark:text-violet-400"
                               : isCreated
                               ? "text-emerald-600 dark:text-emerald-400"
                               : "text-indigo-600 dark:text-indigo-400"

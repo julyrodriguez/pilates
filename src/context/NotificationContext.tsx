@@ -44,9 +44,12 @@ const NotificationContext = createContext<NotificationContextType | undefined>(u
 const LOCAL_STORAGE_KEY = "pilates_studio_notifications_v1";
 const LAST_SEEN_KEY = "pilates_studio_notifications_last_seen_v1";
 
-function getNotificationDedupeKey(item: { id: string; type?: NotificationType; bookingId?: string }): string {
+function getNotificationDedupeKey(item: { id: string; type?: NotificationType; bookingId?: string; clientId?: string }): string {
   if (item.type === "booking_cancelled" && item.bookingId) {
     return `booking-cancel-${item.bookingId}`;
+  }
+  if (item.type === "client_created" && item.clientId) {
+    return `client-new-${item.clientId}`;
   }
   return item.id;
 }
@@ -168,6 +171,8 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
     sendDesktopNotification(
       item.type === "booking_cancelled"
         ? "❌ Reserva Cancelada - Selene Pilates"
+        : item.type === "client_created"
+        ? "🎉 Nuevo Alumno - Selene Pilates"
         : "✨ Nueva Reserva - Selene Pilates",
       {
         body: `${item.message}${item.shiftDate ? ` (${item.shiftDate} ${item.shiftTime || ""} hs)` : ""}`,
@@ -477,12 +482,25 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
         notifsQ,
         (snap) => {
           if (isInitial) {
+            const seededClientNotifs: NotificationItem[] = [];
             snap.docs.forEach((docSnap) => {
               const item = docSnap.data() as NotificationItem;
               if (item && item.id) {
-                processedIdsRef.current.add(getNotificationDedupeKey(item));
+                const key = getNotificationDedupeKey(item);
+                processedIdsRef.current.add(key);
+                if (item.type === "client_created") {
+                  seededClientNotifs.push({ ...item, id: key });
+                }
               }
             });
+
+            if (seededClientNotifs.length > 0) {
+              setNotifications((prev) => {
+                const merged = deduplicateNotifications([...seededClientNotifs, ...prev]);
+                return merged;
+              });
+            }
+
             isInitial = false;
             return;
           }

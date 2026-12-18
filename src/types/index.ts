@@ -101,6 +101,7 @@ export interface Client {
   monthlyUsageMap?: Record<string, number>; // Cantidad de turnos reservados por mes (clave: 'YYYY-MM')
   paymentNotes?: string;
   fixedSubscriptions?: FixedBookingSubscription[]; // Suscripciones a turnos fijos (días y horarios fijos semanales/mensuales)
+  isNewClient?: boolean; // Marcado como alumno nuevo registrado desde el portal público hasta ser revisado
 }
 
 export interface FixedBookingSubscription {
@@ -171,6 +172,7 @@ export type NotificationType =
   | 'booking_created'
   | 'booking_cancelled'
   | 'booking_status_changed'
+  | 'client_created'
   | 'system';
 
 export interface NotificationItem {
@@ -178,6 +180,7 @@ export interface NotificationItem {
   type: NotificationType;
   title: string;
   message: string;
+  clientId?: string;
   clientName?: string;
   shiftTitle?: string;
   shiftDate?: string;

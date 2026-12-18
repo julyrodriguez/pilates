@@ -9,7 +9,7 @@ import {
   X,
   Calendar,
   Clock,
-  User,
+  UserPlus,
 } from "lucide-react";
 
 export function NotificationBanner() {
@@ -32,6 +32,7 @@ export function NotificationBanner() {
 
   const isCancelled = activeToast.type === "booking_cancelled";
   const isCreated = activeToast.type === "booking_created";
+  const isNewClient = activeToast.type === "client_created";
 
   return (
     <div
@@ -43,6 +44,8 @@ export function NotificationBanner() {
         className={`pointer-events-auto w-full max-w-md bg-white/95 dark:bg-slate-900/95 backdrop-blur-md rounded-2xl shadow-2xl border transition-all duration-500 ease-out transform overflow-hidden ${
           isCancelled
             ? "border-rose-300 dark:border-rose-900/70"
+            : isNewClient
+            ? "border-violet-300 dark:border-violet-900/70"
             : isCreated
             ? "border-emerald-300 dark:border-emerald-900/70"
             : "border-indigo-300 dark:border-indigo-900/70"
@@ -58,6 +61,8 @@ export function NotificationBanner() {
             className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 shadow-2xs ${
               isCancelled
                 ? "bg-rose-500/15 text-rose-600 dark:text-rose-400"
+                : isNewClient
+                ? "bg-violet-500/15 text-violet-600 dark:text-violet-400"
                 : isCreated
                 ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
                 : "bg-indigo-500/15 text-indigo-600 dark:text-indigo-400"
@@ -65,6 +70,8 @@ export function NotificationBanner() {
           >
             {isCancelled ? (
               <AlertCircle className="w-5 h-5" />
+            ) : isNewClient ? (
+              <UserPlus className="w-5 h-5" />
             ) : isCreated ? (
               <CheckCircle2 className="w-5 h-5" />
             ) : (
@@ -79,6 +86,8 @@ export function NotificationBanner() {
                 className={`text-xs font-black uppercase tracking-wider ${
                   isCancelled
                     ? "text-rose-600 dark:text-rose-400"
+                    : isNewClient
+                    ? "text-violet-600 dark:text-violet-400"
                     : isCreated
                     ? "text-emerald-600 dark:text-emerald-400"
                     : "text-indigo-600 dark:text-indigo-400"
@@ -131,6 +140,8 @@ export function NotificationBanner() {
             className={`h-full transition-all duration-[5000ms] ease-linear ${
               isCancelled
                 ? "bg-rose-500"
+                : isNewClient
+                ? "bg-violet-500"
                 : isCreated
                 ? "bg-emerald-500"
                 : "bg-indigo-600"

@@ -869,6 +869,7 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
         }
       }
 
+      const isNewClient = !existingClient;
       const shiftMonday = getMondayDate(targetShift.date);
       const shiftMonth = targetShift.date.slice(0, 7);
 
@@ -918,6 +919,7 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
           monthlyUsageMap: {
             [shiftMonth]: 1,
           },
+          ...(isPublicRoute ? { isNewClient: true } : {}),
         };
         setRawClients((prev) => [targetClient, ...prev]);
       }
@@ -981,7 +983,7 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
             { bookedCount: updatedBookedCount, status: updatedShiftStatus },
             { merge: true }
           );
-          await setDoc(doc(db, "pilates_clients", targetClient.id), targetClient, { merge: true });
+          await setDoc(doc(db, "pilates_clients", targetClient.id), prepareFirestoreDoc(targetClient), { merge: true });
           if (newEmailLog) {
             await setDoc(doc(db, "pilates_emails", newEmailLog.id), newEmailLog);
           }
@@ -1015,6 +1017,38 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
             await setDoc(doc(db, "pilates_notifications", notifPayload.id), notifPayload);
           } catch {}
 
+          // Si es un alumno nuevo registrado desde el portal público, emitir notificación dedicada
+          if (isNewClient && isPublicRoute) {
+            const newClientNotifPayload = {
+              id: `client-new-${targetClient.id}`,
+              type: "client_created" as const,
+              title: "Nuevo Alumno",
+              message: `${targetClient.name} se registró desde el portal público al reservar ${targetShift.title}`,
+              clientId: targetClient.id,
+              clientName: targetClient.name,
+              shiftTitle: targetShift.title,
+              shiftDate: targetShift.date,
+              shiftTime: targetShift.startTime,
+              bookingId: newBooking.id,
+              shiftId: targetShift.id,
+              read: false,
+              createdAt: new Date(Date.now() + 1).toISOString(),
+            };
+
+            if (typeof window !== "undefined") {
+              try {
+                window.dispatchEvent(new CustomEvent("pilates_booking_event", { detail: newClientNotifPayload }));
+                const bc = new BroadcastChannel("pilates_notifications_channel");
+                bc.postMessage(newClientNotifPayload);
+                bc.close();
+              } catch {}
+            }
+
+            try {
+              await setDoc(doc(db, "pilates_notifications", newClientNotifPayload.id), newClientNotifPayload);
+            } catch {}
+          }
+
           setIsFirebaseActive(true);
         } catch (e) {
           console.warn("Firestore save error on booking:", e);
@@ -1023,7 +1057,7 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
 
       return { booking: newBooking, cancellationCode, cancellationUrl };
     },
-    [shifts, clients, settings.studioName]
+    [shifts, clients, settings.studioName, isPublicRoute]
   );
 
   const cancelBookingByCode = useCallback(

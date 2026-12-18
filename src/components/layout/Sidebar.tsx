@@ -97,7 +97,8 @@ const navItems = [
 export function Sidebar() {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
-  const { settings } = useData();
+  const { settings, clients } = useData();
+  const newClientsCount = clients.filter((c) => Boolean(c?.isNewClient)).length;
   const { user, logout } = useAuth();
   const { zoom, setZoom, zoomIn, zoomOut, resetZoom } = useZoom();
   const zoomPercentProgress = ((zoom - MIN_UI_ZOOM) / (MAX_UI_ZOOM - MIN_UI_ZOOM)) * 100;
@@ -186,6 +187,8 @@ export function Sidebar() {
           {navItems.map((item) => {
             const Icon = item.icon;
             const isActive = pathname === item.href;
+            const isClientsItem = item.href === "/clientes";
+            const showNewClientsBadge = isClientsItem && newClientsCount > 0;
 
             return (
               <Link
@@ -199,10 +202,23 @@ export function Sidebar() {
               >
                 <Icon className={`w-4 h-4 shrink-0 ${isActive ? "text-white" : "text-slate-400 dark:text-slate-500"}`} />
                 <span className="flex-1 leading-snug break-words">{item.label}</span>
-                {item.badge && (
-                  <span className={`px-1.5 py-0.5 rounded-md text-[9px] font-extrabold shrink-0 ${isActive ? "bg-white/20 text-white" : "bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 border border-indigo-200/60 dark:border-indigo-800/40"}`}>
-                    {item.badge}
+                {showNewClientsBadge ? (
+                  <span
+                    className={`px-1.5 py-0.5 rounded-full text-[10px] font-black shrink-0 flex items-center gap-1 shadow-2xs ${
+                      isActive
+                        ? "bg-white text-indigo-700"
+                        : "bg-violet-600 text-white animate-pulse"
+                    }`}
+                    title={`${newClientsCount} ${newClientsCount === 1 ? "alumno nuevo sin revisar" : "alumnos nuevos sin revisar"}`}
+                  >
+                    {newClientsCount > 9 ? "9+" : newClientsCount}
                   </span>
+                ) : (
+                  item.badge && (
+                    <span className={`px-1.5 py-0.5 rounded-md text-[9px] font-extrabold shrink-0 ${isActive ? "bg-white/20 text-white" : "bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 border border-indigo-200/60 dark:border-indigo-800/40"}`}>
+                      {item.badge}
+                    </span>
+                  )
                 )}
               </Link>
             );
