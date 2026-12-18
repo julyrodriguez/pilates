@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { ThemeProvider } from "@/context/ThemeContext";
+import { ZoomProvider } from "@/context/ZoomContext";
 import { AuthProvider } from "@/context/AuthContext";
 import { DataProvider } from "@/context/DataContext";
 import { NotificationProvider } from "@/context/NotificationContext";
@@ -68,14 +69,16 @@ export default function RootLayout({
     <html lang="es" suppressHydrationWarning>
       <body className="antialiased selection:bg-indigo-600 selection:text-white bg-slate-50 dark:bg-[#090d16] text-slate-900 dark:text-slate-100">
         <ThemeProvider>
-          <AuthProvider>
-            <DataProvider>
-              <NotificationProvider>
-                <NotificationBanner />
-                {children}
-              </NotificationProvider>
-            </DataProvider>
-          </AuthProvider>
+          <ZoomProvider>
+            <AuthProvider>
+              <DataProvider>
+                <NotificationProvider>
+                  <NotificationBanner />
+                  {children}
+                </NotificationProvider>
+              </DataProvider>
+            </AuthProvider>
+          </ZoomProvider>
         </ThemeProvider>
       </body>
     </html>

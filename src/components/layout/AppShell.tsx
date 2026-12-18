@@ -46,8 +46,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <Sidebar />
 
       {/* Main Content Area with bottom padding on mobile for the fixed Bottom Nav */}
-      <main className="flex-1 w-full lg:pl-64 min-w-0 pb-20 lg:pb-6 transition-all duration-300">
-        <div className="w-full max-w-[1920px] mx-auto p-3 sm:p-5 lg:p-6">
+      <main className="flex-1 w-full lg:pl-[272px] min-w-0 pb-24 lg:pb-8 transition-all duration-300">
+        <div className="w-full max-w-[1920px] mx-auto p-3 sm:p-5 lg:p-6 min-w-0">
           {children}
         </div>
       </main>

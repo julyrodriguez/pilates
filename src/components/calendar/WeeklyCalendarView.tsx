@@ -545,7 +545,7 @@ export function WeeklyCalendarView({
 
         <div className="pl-1.5 space-y-2">
           {/* Row 1: Time, Status / Live Badge & Discipline */}
-          <div className="flex items-center justify-between gap-1">
+          <div className="flex items-center justify-between gap-1.5 flex-wrap">
             <div className="flex items-center gap-1 font-black text-xs">
               <div
                 className={`px-1.5 py-0.5 rounded-lg flex items-center gap-1 ${
@@ -618,7 +618,7 @@ export function WeeklyCalendarView({
           </div>
 
           {/* Row 4: Actions toolbar */}
-          <div className="pt-1.5 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between gap-1">
+          <div className="pt-1.5 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between gap-1.5 flex-wrap">
             <div className="flex items-center gap-1">
               <button
                 type="button"
@@ -1011,7 +1011,7 @@ export function WeeklyCalendarView({
           </div>
 
           {/* Footer Actions */}
-          <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-end gap-2">
+          <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-end gap-2 flex-wrap">
               <button
                 type="button"
                 onClick={() => onViewAttendees(shift)}
@@ -1049,9 +1049,9 @@ export function WeeklyCalendarView({
       {/* Top Header Controls (Full Width) */}
       <div className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-4 sm:p-5 shadow-xs space-y-4">
         {/* Main Row: Week Navigation + View Mode + Desktop Filters + New Class */}
-        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 flex-wrap">
           {/* Left: Week Navigation & Summary */}
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3 flex-wrap sm:flex-nowrap min-w-0">
             <div className="flex items-center bg-slate-100 dark:bg-slate-800/80 rounded-2xl p-1 border border-slate-200/80 dark:border-slate-700/80 shrink-0">
               <button
                 type="button"
@@ -1112,7 +1112,7 @@ export function WeeklyCalendarView({
           </div>
 
           {/* Right: Controls & Filters */}
-          <div className="w-full lg:w-auto flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-2.5">
+          <div className="w-full lg:w-auto flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-2.5 flex-wrap">
             {/* View Mode Toggle */}
             <div className="w-full sm:w-auto flex items-center bg-slate-100 dark:bg-slate-800/80 rounded-2xl p-1 border border-slate-200/80 dark:border-slate-700/80">
               <button
@@ -1142,7 +1142,7 @@ export function WeeklyCalendarView({
             </div>
 
             {/* Desktop Filters */}
-            <div className="hidden lg:flex items-center gap-2">
+            <div className="hidden lg:flex flex-wrap items-center gap-2">
               <div className="relative">
                 <select
                   value={selectedDisciplineFilter}
@@ -1317,7 +1317,7 @@ export function WeeklyCalendarView({
                 <div
                   key={day.dateKey}
                   data-is-today={isToday ? "true" : "false"}
-                  className={`w-[320px] sm:w-[340px] xl:w-[350px] rounded-3xl border transition-all flex flex-col min-h-[650px] shrink-0 ${
+                  className={`w-[20rem] sm:w-[21.5rem] xl:w-[22.5rem] rounded-3xl border transition-all flex flex-col min-h-[38rem] shrink-0 ${
                     isToday
                       ? "bg-slate-50/60 dark:bg-slate-900/60 border-indigo-400 dark:border-indigo-700 shadow-md ring-2 ring-indigo-400/20"
                       : "bg-slate-50/30 dark:bg-slate-900/30 border-slate-200 dark:border-slate-800 shadow-xs"

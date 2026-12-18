@@ -226,9 +226,9 @@ export default function TurnosPage() {
         todayStr={todayStr}
       />
 
-      <div className="flex flex-col sm:flex-row sm:items-center justify-center sm:justify-start gap-2.5 mb-5">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-center sm:justify-start gap-2.5 mb-5 flex-wrap">
         {/* Selector de Rango Temporal Centrado en Mobile */}
-        <div className="flex items-center justify-center p-1 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700/80 w-full sm:w-auto max-w-md mx-auto sm:mx-0">
+        <div className="flex flex-wrap items-center justify-center p-1 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700/80 w-full sm:w-auto max-w-md mx-auto sm:mx-0">
           <button
             type="button"
             onClick={() => setTimeScope("upcoming")}

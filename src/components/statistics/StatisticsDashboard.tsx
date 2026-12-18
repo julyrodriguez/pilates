@@ -477,9 +477,9 @@ export function StatisticsDashboard() {
         </div>
 
         {/* VISTA DESKTOP / TABLET */}
-        <div className="hidden sm:flex sm:items-center justify-between gap-2.5">
+        <div className="hidden sm:flex flex-wrap sm:items-center justify-between gap-2.5">
           {/* Pestañas de Navegación */}
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+          <div className="flex flex-wrap items-center gap-1.5 pb-0.5">
             <button
               type="button"
               onClick={() => setActiveTab("overview")}

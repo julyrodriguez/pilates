@@ -104,7 +104,7 @@ export function Header({
         </p>
       </div>
 
-      <div className="flex flex-row items-center justify-center sm:justify-end gap-2 sm:gap-2.5 w-full sm:w-auto shrink-0 flex-wrap sm:flex-nowrap">
+      <div className="flex flex-row items-center justify-center sm:justify-end gap-2 sm:gap-2.5 w-full sm:w-auto flex-wrap">
         {/* Instagram Schedule Export Button */}
         {onOpenInstagramExport && (
           <button

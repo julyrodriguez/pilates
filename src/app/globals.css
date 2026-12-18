@@ -213,3 +213,141 @@ input:focus, select:focus, textarea:focus {
   }
 }
 
+/* ============================================================ */
+/* UI Accessibility Zoom Slider & Responsive Reflow             */
+/* ============================================================ */
+.zoom-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  border-radius: 9999px;
+  outline: none;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+.zoom-slider:focus {
+  outline: none;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+
+.zoom-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  background: #4f46e5;
+  border: 2px solid #ffffff;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.3);
+  cursor: pointer;
+  transition: transform 0.15s ease, background-color 0.15s ease;
+}
+
+.zoom-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.12);
+  background: #4338ca;
+}
+
+.zoom-slider::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  background: #4f46e5;
+  border: 2px solid #ffffff;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.3);
+  cursor: pointer;
+  transition: transform 0.15s ease, background-color 0.15s ease;
+}
+
+.zoom-slider::-moz-range-thumb:hover {
+  transform: scale(1.12);
+  background: #4338ca;
+}
+
+/* Scale fixed pixel font utilities smoothly alongside rem scaling */
+[data-ui-zoom]:not([data-ui-zoom="normal"]) .text-\[8px\] {
+  font-size: calc(8px * var(--ui-zoom, 1));
+}
+[data-ui-zoom]:not([data-ui-zoom="normal"]) .text-\[9px\] {
+  font-size: calc(9px * var(--ui-zoom, 1));
+}
+[data-ui-zoom]:not([data-ui-zoom="normal"]) .text-\[10px\] {
+  font-size: calc(10px * var(--ui-zoom, 1));
+}
+[data-ui-zoom]:not([data-ui-zoom="normal"]) .text-\[11px\] {
+  font-size: calc(11px * var(--ui-zoom, 1));
+}
+
+/* Ensure modals remain scrollable when zoomed in */
+[data-ui-zoom="lg"] .animate-modal,
+[data-ui-zoom="xl"] .animate-modal {
+  max-height: 90dvh;
+  overflow-y: auto;
+}
+
+/* Reflow multi-column grids cleanly downwards at medium zoom (115% - 130%) */
+@media (max-width: 1535px) {
+  [data-ui-zoom="lg"] .lg\:grid-cols-4,
+  [data-ui-zoom="lg"] .lg\:grid-cols-5 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1439px) {
+  [data-ui-zoom="lg"] .lg\:grid-cols-3,
+  [data-ui-zoom="lg"] .xl\:grid-cols-3,
+  [data-ui-zoom="lg"] .md\:grid-cols-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 640px) and (max-width: 1439px) {
+  [data-ui-zoom="lg"] .sm\:grid-cols-6 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* Reflow multi-column grids cleanly downwards at high zoom (135% - 150%) */
+@media (max-width: 1279px) {
+  [data-ui-zoom="xl"] .md\:grid-cols-2,
+  [data-ui-zoom="xl"] .md\:grid-cols-3,
+  [data-ui-zoom="xl"] .md\:grid-cols-4,
+  [data-ui-zoom="xl"] .lg\:grid-cols-2,
+  [data-ui-zoom="xl"] .lg\:grid-cols-3,
+  [data-ui-zoom="xl"] .lg\:grid-cols-4,
+  [data-ui-zoom="xl"] .lg\:grid-cols-5,
+  [data-ui-zoom="xl"] .xl\:grid-cols-3,
+  [data-ui-zoom="xl"] .sm\:grid-cols-3 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  [data-ui-zoom="xl"] .sm\:grid-cols-6 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  [data-ui-zoom="xl"] .sm\:grid-cols-8 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1280px) {
+  [data-ui-zoom="xl"] .lg\:grid-cols-3,
+  [data-ui-zoom="xl"] .xl\:grid-cols-3,
+  [data-ui-zoom="xl"] .md\:grid-cols-3,
+  [data-ui-zoom="xl"] .lg\:grid-cols-4,
+  [data-ui-zoom="xl"] .lg\:grid-cols-5 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  [data-ui-zoom="xl"] .sm\:grid-cols-6 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  [data-ui-zoom="xl"] .sm\:grid-cols-8 {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+

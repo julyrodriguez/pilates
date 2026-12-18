@@ -79,7 +79,7 @@ export function ShiftGroupCard({
     <div className="glass-card p-5 relative flex flex-col justify-between hover:shadow-lg transition-all rounded-3xl group border-slate-200 dark:border-slate-800">
       <div>
         {/* Top Badges & Recurrence Chip */}
-        <div className="flex items-center justify-between gap-2 mb-3">
+        <div className="flex items-center justify-between gap-2 mb-3 flex-wrap">
           <DisciplineBadge discipline={group.discipline} size="sm" />
 
           <div className="flex items-center gap-1.5">

@@ -396,7 +396,7 @@ export default function ReservasPage() {
       )}
 
       {/* Top summary bar */}
-      <div className="flex items-center justify-between mb-4">
+      <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
         <div className="flex items-center gap-2">
           {isSearching ? (
             <span className="text-xs font-bold text-indigo-600 dark:text-indigo-400 flex items-center gap-1.5">
